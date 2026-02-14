@@ -1,0 +1,73 @@
+# Summary Statistics Pipeline Configuration
+# ==========================================
+
+# Input data settings
+input:
+  # Path to JSONL data files (local, S3, or GCS)
+  data_folder: "data/input"
+  # Glob pattern for file matching (null for all files)
+  glob_pattern: null
+  # Key in JSON objects containing the text field
+  text_key: "text"
+  # Maximum number of documents to read (-1 for unlimited)
+  limit: -1
+
+# Sampling settings
+sampling:
+  # Fraction of documents to process (0.0-1.0, null to disable sampling)
+  rate: 0.5
+  # Random seed for reproducibility (null for random)
+  seed: null
+
+# Statistics modules to compute
+stats:
+  word_stats:
+    enabled: true
+    language: "english"
+    short_word_max_chars: [3]
+    long_word_max_chars: [7]
+
+  line_stats:
+    enabled: true
+    short_line_max_chars: [10, 30]
+    long_line_min_chars: [2000, 10000]
+
+  doc_stats:
+    enabled: true
+
+  paragraph_stats:
+    enabled: false
+    short_paragraph_max_chars: [100]
+    long_paragraph_max_chars: [1000]
+
+  sentence_stats:
+    enabled: false
+    language: "english"
+    short_sentence_max_chars: [20]
+    long_sentence_max_chars: [75]
+
+# Top-K configuration for memory/performance optimization
+top_k:
+  # Maximum number of top groups to track per metric
+  top_k: 10000
+  # Which stat groupings to apply top-k filtering
+  top_k_groups: ["fqdn", "suffix"]
+
+# Output settings
+output:
+  # Output folder for statistics files
+  folder: "stats_output"
+
+# Merge settings
+merge:
+  # Whether to delete per-shard input files after merging
+  remove_input: false
+  # Top-K for merged output (use ~80% of compute top_k for distributed runs)
+  top_k: 8000
+
+# Execution settings
+execution:
+  # Number of parallel tasks for distributed execution
+  tasks: 1
+  # Logging directory
+  logging_dir: "logs"
